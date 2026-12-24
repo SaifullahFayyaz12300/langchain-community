@@ -8,6 +8,7 @@ from pytest import MonkeyPatch
 
 from langchain_community.llms.databricks import (
     Databricks,
+    get_default_host,
     _load_pickled_fn_from_hex_string,
 )
 from langchain_community.llms.loading import load_llm
@@ -114,3 +115,18 @@ def test_saving_loading_llm_dangerous_serde_check(
         load_llm(tmp_path / "databricks2.yaml")
 
     load_llm(tmp_path / "databricks2.yaml", allow_dangerous_deserialization=True)
+
+
+@pytest.mark.parametrize(
+    "env_host,expected",
+    [
+        ("https://test.example.com", "test.example.com"),
+        ("https://storage.example.com/", "storage.example.com"),
+        ("http://prod.example.com", "prod.example.com"),
+        ("test.example.com", "test.example.com"),
+        ("adb-123.4.azuredatabricks.net", "adb-123.4.azuredatabricks.net"),
+    ],
+)
+def test_get_default_host(monkeypatch: MonkeyPatch, env_host: str, expected: str) -> None:
+    monkeypatch.setenv("DATABRICKS_HOST", env_host)
+    assert get_default_host() == expected

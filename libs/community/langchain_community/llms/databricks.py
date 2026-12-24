@@ -191,7 +191,7 @@ def get_default_host() -> str:
                 f"environment variable 'DATABRICKS_HOST'. Received error: {e}"
             )
     # TODO: support Databricks CLI profile
-    host = host.lstrip("https://").lstrip("http://").rstrip("/")
+    host = host.removeprefix("https://").removeprefix("http://").rstrip("/")
     return host
 
 
